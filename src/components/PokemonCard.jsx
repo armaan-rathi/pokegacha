@@ -90,14 +90,16 @@ export default function PokemonCard({
         />
       </div>
 
-      {/* Name - hidden in silhouette mode */}
-      <p className={`font-bold text-white ${size === 'sm' ? 'text-xs' : 'text-sm'} text-center leading-tight relative z-[2] transition-opacity duration-300 ${silhouetteMode ? 'opacity-0' : 'opacity-100'}`}>
-        {isShiny && <span className="text-yellow-300 mr-0.5">✦</span>}
-        {pokemon.name}
-      </p>
+      {/* Name - fixed height so all cards match */}
+      <div className={`${size === 'sm' ? 'h-7' : 'h-9'} flex items-center justify-center relative z-[2] transition-opacity duration-300 ${silhouetteMode ? 'opacity-0' : 'opacity-100'}`}>
+        <p className={`font-bold text-white ${size === 'sm' ? 'text-xs' : 'text-sm'} text-center leading-tight`}>
+          {isShiny && <span className="text-yellow-300 mr-0.5">✦</span>}
+          {pokemon.name}
+        </p>
+      </div>
 
-      {/* Types - hidden in silhouette mode */}
-      <div className={`flex flex-col items-center gap-0.5 min-h-[28px] justify-center relative z-[2] transition-opacity duration-300 ${silhouetteMode ? 'opacity-0' : 'opacity-100'}`}>
+      {/* Types - fixed height for 2 rows so single-type cards match dual-type */}
+      <div className={`flex flex-col items-center gap-0.5 ${size === 'sm' ? 'h-9' : 'h-[42px]'} justify-center relative z-[2] transition-opacity duration-300 ${silhouetteMode ? 'opacity-0' : 'opacity-100'}`}>
         {pokemon.types.map(type => (
           <TypeIcon key={type} type={type} />
         ))}
