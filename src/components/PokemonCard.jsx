@@ -22,14 +22,14 @@ export default function PokemonCard({
   const rarityInfo = getRarityInfo(effectiveRarity);
 
   const sizeClasses = size === 'lg'
-    ? 'w-48 p-4'
+    ? 'w-40 sm:w-48 p-3 sm:p-4'
     : size === 'sm'
     ? 'w-28 p-2'
     : size === 'grid'
     ? 'w-full p-3'
     : 'w-36 p-3';
 
-  const imgSize = size === 'lg' ? 'w-32 h-32' : size === 'sm' ? 'w-16 h-16' : 'w-24 h-24';
+  const imgSize = size === 'lg' ? 'w-24 h-24 sm:w-32 sm:h-32' : size === 'sm' ? 'w-16 h-16' : 'w-24 h-24';
 
   return (
     <div
@@ -97,7 +97,7 @@ export default function PokemonCard({
       </p>
 
       {/* Types - hidden in silhouette mode */}
-      <div className={`flex gap-1 justify-center h-5 relative z-[2] transition-opacity duration-300 ${silhouetteMode ? 'opacity-0' : 'opacity-100'}`}>
+      <div className={`flex flex-col items-center gap-0.5 min-h-[28px] justify-center relative z-[2] transition-opacity duration-300 ${silhouetteMode ? 'opacity-0' : 'opacity-100'}`}>
         {pokemon.types.map(type => (
           <TypeIcon key={type} type={type} />
         ))}

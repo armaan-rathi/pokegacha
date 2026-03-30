@@ -25,12 +25,13 @@ const POKEBALL_STYLES = {
   },
   rare: {
     name: 'Ultra Ball',
-    top: '#1e1e1e',
-    bottom: '#F59E0B',
-    band: '#F59E0B',
-    button: '#ffffff',
-    buttonBorder: '#1e293b',
-    glow: '#F59E0B',
+    top: '#222222',
+    bottom: '#FBBF24',
+    band: '#FBBF24',
+    button: '#FBBF24',
+    buttonBorder: '#222222',
+    glow: '#FBBF24',
+    topAccent: '#FBBF24', // yellow zigzag accent on top
   },
   epic: {
     name: 'Premier Ball',
@@ -86,6 +87,14 @@ function Pokeball({ style, shakeIntensity = 0, open = false, burst = false }) {
         >
           {/* Highlight */}
           <div className="absolute top-2 left-6 w-8 h-4 rounded-full bg-white/20" />
+          {/* Ultra Ball accent - yellow H shape on black */}
+          {style.topAccent && (
+            <>
+              <div className="absolute top-1 left-4 w-1.5 h-[calc(100%-4px)] rounded-sm" style={{ backgroundColor: style.topAccent }} />
+              <div className="absolute top-1 right-4 w-1.5 h-[calc(100%-4px)] rounded-sm" style={{ backgroundColor: style.topAccent }} />
+              <div className="absolute top-1/2 left-4 right-4 h-1.5 -translate-y-1/2 rounded-sm" style={{ backgroundColor: style.topAccent }} />
+            </>
+          )}
         </div>
         {/* Bottom half */}
         <div
@@ -247,7 +256,7 @@ function PokeballIntro({ ballStyle, rarity, hasShiny, onDone }) {
   return (
     <div className={screenShake ? 'screen-shake' : ''}>
       <FlashOverlay active={flash} color={hasShiny ? '#FFD700' : rarityInfo.color} />
-      <div className="flex flex-col items-center justify-center min-h-[400px] relative">
+      <div className="flex flex-col items-center justify-center min-h-[200px] relative">
         {(ballVisible || burstVisible) && (
           <div className="absolute">
             <Pokeball
@@ -318,7 +327,7 @@ function SingleReveal({ result, onDone }) {
   return (
     <div className={screenShake ? 'screen-shake' : ''}>
       <FlashOverlay active={flash} color={isShiny ? '#FFD700' : rarityInfo.color} />
-      <div className="flex flex-col items-center justify-center min-h-[400px] relative">
+      <div className="flex flex-col items-center justify-center min-h-[200px] relative">
         {(ballVisible || burstVisible) && (
           <div className="absolute">
             <Pokeball
@@ -329,7 +338,7 @@ function SingleReveal({ result, onDone }) {
           </div>
         )}
         {cardVisible && (
-          <div className="absolute fade-in-up">
+          <div className="fade-in-up">
             <RevealCard result={result} silhouetteMode={isSilhouette} />
           </div>
         )}
@@ -355,15 +364,15 @@ function CardReveal({ result, onDone }) {
   }, []);
 
   return (
-    <div className="flex flex-col items-center justify-center min-h-[400px] relative">
-      <div className="absolute fade-in-up">
+    <div className="flex flex-col items-center justify-center relative">
+      <div className="fade-in-up">
         <RevealCard result={result} silhouetteMode={silhouette} />
       </div>
     </div>
   );
 }
 
-const AUTO_ADVANCE_DELAY = 2500;
+const AUTO_ADVANCE_DELAY = 1800;
 
 export default function PullAnimation({ results, onComplete }) {
   const [pokeballDone, setPokeballDone] = useState(false);
@@ -430,111 +439,121 @@ export default function PullAnimation({ results, onComplete }) {
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm overflow-y-auto"
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 backdrop-blur-sm"
       onClick={handleOverlayClick}
     >
-      <div className="flex flex-col items-center gap-4 p-6 max-w-lg w-full my-auto">
-        {/* Pokeball intro - single pulls use SingleReveal, multi-pulls show pokeball once */}
-        {isMulti && !pokeballDone && !allDone && (
-          <PokeballIntro
-            ballStyle={ballStyle}
-            rarity={hasShiny ? 'legendary' : highestRarity}
-            hasShiny={hasShiny}
-            onDone={() => setPokeballDone(true)}
-          />
-        )}
-
-        {/* Pull counter for multi-pulls */}
-        {isMulti && pokeballDone && !allDone && (
-          <div className="flex items-center gap-3 mb-2">
-            <div className="flex gap-1">
-              {results.map((r, i) => (
-                <div
-                  key={i}
-                  className="w-2.5 h-2.5 rounded-full transition-all duration-300"
-                  style={{
-                    backgroundColor: i < currentIndex
-                      ? (r.isShiny ? '#FFD700' : getRarityInfo(r.rarity).color)
-                      : i === currentIndex ? '#ffffff'
-                      : '#334155',
-                    boxShadow: i === currentIndex ? '0 0 8px #ffffff' : 'none',
-                  }}
+      {/* Summary view - scrollable */}
+      {allDone ? (
+        <div className="flex flex-col items-center gap-6 w-full max-w-4xl p-6 overflow-y-auto max-h-full fade-in-up" onClick={(e) => e.stopPropagation()}>
+          <h2 className="text-2xl font-black text-white">Pull Summary</h2>
+          <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 w-full">
+            {results.map((result, i) => (
+              <div key={i} className="card-enter" style={{ animationDelay: `${i * 0.05}s` }}>
+                <PokemonCard
+                  pokemonId={result.pokemonId}
+                  rarity={result.rarity}
+                  isNew={result.isNew}
+                  isShiny={result.isShiny}
+                  size="grid"
                 />
-              ))}
-            </div>
-            <span className="text-slate-400 text-sm font-bold">
-              {currentIndex + 1}/{results.length}
-            </span>
+              </div>
+            ))}
           </div>
-        )}
+          <button
+            onClick={onComplete}
+            className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold rounded-xl text-lg transition-all duration-200 hover:scale-105 shadow-lg shadow-blue-500/25"
+          >
+            Continue
+          </button>
+        </div>
+      ) : (
+        <>
+          {/* Card/Pokeball area - absolutely centered */}
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 pointer-events-none">
+            <div className="flex flex-col items-center gap-4 pointer-events-auto">
+            {/* Pokeball intro for multi-pulls */}
+            {isMulti && !pokeballDone && (
+              <PokeballIntro
+                ballStyle={ballStyle}
+                rarity={hasShiny ? 'legendary' : highestRarity}
+                hasShiny={hasShiny}
+                onDone={() => setPokeballDone(true)}
+              />
+            )}
 
-        {/* Multi-pull: card reveals (no pokeball per card) */}
-        {isMulti && pokeballDone && !allDone && (
-          <CardReveal
-            key={currentIndex}
-            result={currentResult}
-            onDone={handleCardDone}
-          />
-        )}
-
-        {/* Single pull: pokeball + card in one component */}
-        {!isMulti && !allDone && (
-          <SingleReveal
-            result={currentResult}
-            onDone={handleCardDone}
-          />
-        )}
-
-        {/* Skip All button for multi-pulls */}
-        {cardDone && !allDone && isMulti && (
-          <div className="fade-in-up">
-            <button
-              onClick={(e) => { e.stopPropagation(); handleSkipToEnd(); }}
-              className="px-6 py-2 bg-slate-700/80 hover:bg-slate-600 text-slate-300 font-semibold rounded-xl text-sm transition-all duration-200"
-            >
-              Skip All
-            </button>
-          </div>
-        )}
-
-        {/* Done button for single pulls */}
-        {cardDone && !allDone && !isMulti && (
-          <div className="fade-in-up">
-            <button
-              onClick={(e) => { e.stopPropagation(); setAllDone(true); }}
-              className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold rounded-xl text-lg transition-all duration-200 hover:scale-105 shadow-lg shadow-blue-500/25"
-            >
-              Done
-            </button>
-          </div>
-        )}
-
-        {/* Summary view after all done */}
-        {allDone && (
-          <div className="flex flex-col items-center gap-6 w-full fade-in-up" onClick={(e) => e.stopPropagation()}>
-            <h2 className="text-2xl font-black text-white">Pull Summary</h2>
-            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3 w-full max-w-4xl">
-              {results.map((result, i) => (
-                <div key={i} className="card-enter" style={{ animationDelay: `${i * 0.05}s` }}>
-                  <PokemonCard
-                    pokemonId={result.pokemonId}
-                    rarity={result.rarity}
-                    isNew={result.isNew}
-                    isShiny={result.isShiny}
-                    size="grid"
-                  />
+            {/* Pull counter for multi-pulls */}
+            {isMulti && pokeballDone && (
+              <div className="flex items-center gap-3">
+                <div className="flex gap-1">
+                  {results.map((r, i) => (
+                    <div
+                      key={i}
+                      className="w-2.5 h-2.5 rounded-full transition-all duration-300"
+                      style={{
+                        backgroundColor: i < currentIndex
+                          ? (r.isShiny ? '#FFD700' : getRarityInfo(r.rarity).color)
+                          : i === currentIndex ? '#ffffff'
+                          : '#334155',
+                        boxShadow: i === currentIndex ? '0 0 8px #ffffff' : 'none',
+                      }}
+                    />
+                  ))}
                 </div>
-              ))}
+                <span className="text-slate-400 text-sm font-bold">
+                  {currentIndex + 1}/{results.length}
+                </span>
+              </div>
+            )}
+
+            {/* Multi-pull: card reveals */}
+            {isMulti && pokeballDone && (
+              <CardReveal
+                key={currentIndex}
+                result={currentResult}
+                onDone={handleCardDone}
+              />
+            )}
+
+            {/* Single pull: pokeball + card */}
+            {!isMulti && (
+              <SingleReveal
+                result={currentResult}
+                onDone={handleCardDone}
+              />
+            )}
             </div>
-            <button
-              onClick={onComplete}
-              className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold rounded-xl text-lg transition-all duration-200 hover:scale-105 shadow-lg shadow-blue-500/25"
-            >
-              Continue
-            </button>
           </div>
-        )}
-      </div>
+
+          {/* Buttons - fixed at bottom so they don't shift the card */}
+          {cardDone && (
+            <div className="fixed bottom-8 left-0 right-0 flex justify-center gap-3 fade-in-up z-[51]">
+              {isMulti ? (
+                <>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleNext(); }}
+                    className="px-6 py-2.5 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold rounded-xl text-sm transition-all duration-200 shadow-lg shadow-blue-500/25"
+                  >
+                    Next →
+                  </button>
+                  <button
+                    onClick={(e) => { e.stopPropagation(); handleSkipToEnd(); }}
+                    className="px-5 py-2.5 bg-slate-700/80 hover:bg-slate-600 text-slate-300 font-semibold rounded-xl text-sm transition-all duration-200"
+                  >
+                    Skip All
+                  </button>
+                </>
+              ) : (
+                <button
+                  onClick={(e) => { e.stopPropagation(); setAllDone(true); }}
+                  className="px-8 py-3 bg-gradient-to-r from-blue-600 to-blue-700 hover:from-blue-500 hover:to-blue-600 text-white font-bold rounded-xl text-lg transition-all duration-200 hover:scale-105 shadow-lg shadow-blue-500/25"
+                >
+                  Done
+                </button>
+              )}
+            </div>
+          )}
+        </>
+      )}
     </div>
   );
 }

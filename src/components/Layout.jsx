@@ -27,9 +27,10 @@ export default function Layout({ children, coins, username, onLogout, onAddCoins
     <div className="min-h-screen bg-slate-900 text-white">
       {/* Nav bar */}
       <nav className="bg-slate-800/90 backdrop-blur-md border-b border-slate-700 sticky top-0 z-40">
-        <div className="max-w-6xl mx-auto px-4 h-16 flex items-center justify-between">
+        {/* Top row: logo, nav links, coins */}
+        <div className="max-w-6xl mx-auto px-4 h-12 flex items-center justify-between">
           {/* Logo */}
-          <Link to="/pull" className="text-xl font-black bg-gradient-to-r from-red-400 to-yellow-400 bg-clip-text text-transparent hover:opacity-80 transition">
+          <Link to="/pull" className="text-lg font-black bg-gradient-to-r from-red-400 to-yellow-400 bg-clip-text text-transparent hover:opacity-80 transition shrink-0">
             PokéGacha
           </Link>
 
@@ -37,7 +38,7 @@ export default function Layout({ children, coins, username, onLogout, onAddCoins
           <div className="flex items-center gap-1">
             <Link
               to="/pull"
-              className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 ${
+              className={`px-3 py-1.5 rounded-lg font-semibold text-sm transition-all duration-200 ${
                 location.pathname === '/pull'
                   ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/25'
                   : 'text-slate-400 hover:text-white hover:bg-slate-700'
@@ -47,7 +48,7 @@ export default function Layout({ children, coins, username, onLogout, onAddCoins
             </Link>
             <Link
               to="/collection"
-              className={`px-4 py-2 rounded-lg font-semibold text-sm transition-all duration-200 ${
+              className={`px-3 py-1.5 rounded-lg font-semibold text-sm transition-all duration-200 ${
                 location.pathname === '/collection'
                   ? 'bg-blue-600 text-white shadow-lg shadow-blue-500/25'
                   : 'text-slate-400 hover:text-white hover:bg-slate-700'
@@ -58,14 +59,14 @@ export default function Layout({ children, coins, username, onLogout, onAddCoins
           </div>
 
           {/* Right side: coins + shop + user */}
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-2 sm:gap-4">
             <div className="relative" ref={shopRef}>
               <button
                 onClick={() => setShowShop(!showShop)}
                 className="flex items-center gap-1 group"
               >
                 <CoinDisplay coins={coins} />
-                <span className="text-lg text-green-400 group-hover:text-green-300 transition-colors font-bold ml-1">+</span>
+                <span className="text-lg text-green-400 group-hover:text-green-300 transition-colors font-bold ml-0.5">+</span>
               </button>
 
               {showShop && (
@@ -89,7 +90,7 @@ export default function Layout({ children, coins, username, onLogout, onAddCoins
               )}
             </div>
             <div className="flex items-center gap-2">
-              <span className="text-sm text-slate-400">{username}</span>
+              <span className="text-xs sm:text-sm text-slate-400 hidden sm:inline">{username}</span>
               <button
                 onClick={onLogout}
                 className="text-xs text-slate-500 hover:text-red-400 transition-colors"
@@ -102,7 +103,7 @@ export default function Layout({ children, coins, username, onLogout, onAddCoins
       </nav>
 
       {/* Content */}
-      <main className="max-w-6xl mx-auto px-4 py-8">
+      <main className="max-w-6xl mx-auto px-4 py-6">
         {children}
       </main>
     </div>
